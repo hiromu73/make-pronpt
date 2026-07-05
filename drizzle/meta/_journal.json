@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1783160371145,
+      "tag": "0000_ambiguous_sway",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1783216637305,
+      "tag": "0001_fresh_salo",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1783218738600,
+      "tag": "0002_dry_human_torch",
+      "breakpoints": true
+    }
+  ]
+}
