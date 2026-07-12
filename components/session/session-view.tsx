@@ -18,12 +18,16 @@ export function SessionView({
 }) {
   const [generatedPrompt, setGeneratedPrompt] = useState(initialGeneratedPrompt);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [generateError, setGenerateError] = useState<string | null>(null);
 
   async function handleGenerate() {
     setIsGenerating(true);
+    setGenerateError(null);
     try {
       const result = await generateFinalPrompt(sessionId);
       setGeneratedPrompt(result.content);
+    } catch {
+      setGenerateError("生成に失敗しました。しばらく待ってからもう一度お試しください。");
     } finally {
       setIsGenerating(false);
     }
@@ -35,6 +39,7 @@ export function SessionView({
         <div className="flex w-full min-h-0 max-w-2xl flex-col gap-3">
           <Questionnaire questions={questions} />
           <GenerateButton isGenerating={isGenerating} onGenerate={handleGenerate} />
+          {generateError && <p className="text-sm text-destructive">{generateError}</p>}
         </div>
       </div>
       {generatedPrompt && (

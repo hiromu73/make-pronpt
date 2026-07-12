@@ -51,3 +51,7 @@ export const DEFAULT_PROVIDER: Provider = "google";
 export function getEnabledProviders(): ProviderOption[] {
   return PROVIDERS.filter((provider) => Boolean(process.env[provider.envKey]));
 }
+
+export function isValidProvider(value: string): value is Provider {
+  return PROVIDERS.some((provider) => provider.id === value);
+}

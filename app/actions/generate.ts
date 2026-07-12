@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db/client";
 import { sessions, clarifyQuestions, generatedPrompts, type ClarifyQuestion } from "@/lib/db/schema";
 import { generateFinalPromptText } from "@/lib/llm/generate";
-import type { Provider } from "@/lib/llm/config";
+import { isValidProvider } from "@/lib/llm/config";
 
 function buildQaText(questions: ClarifyQuestion[]): string {
   return questions
@@ -25,6 +25,9 @@ export async function generateFinalPrompt(sessionId: string) {
   if (!session) {
     throw new Error("セッションが見つかりません");
   }
+  if (!isValidProvider(session.provider)) {
+    throw new Error("不正なプロバイダです");
+  }
 
   const questions = await db
     .select()
@@ -33,7 +36,7 @@ export async function generateFinalPrompt(sessionId: string) {
     .orderBy(asc(clarifyQuestions.sequence));
 
   const content = await generateFinalPromptText({
-    provider: session.provider as Provider,
+    provider: session.provider,
     model: session.model,
     initialInput: session.initialInput,
     context: session.context ?? undefined,
@@ -55,6 +58,7 @@ export async function generateFinalPrompt(sessionId: string) {
     .set({ status: "completed", updatedAt: new Date() })
     .where(eq(sessions.id, sessionId));
 
+  revalidatePath("/", "layout");
   revalidatePath(`/session/${sessionId}`);
 
   return generated;

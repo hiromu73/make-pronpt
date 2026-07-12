@@ -6,7 +6,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db/client";
 import { sessions, clarifyQuestions, generatedPrompts, type SessionContext } from "@/lib/db/schema";
 import { generateClarifyQuestions } from "@/lib/llm/questions";
-import type { Provider } from "@/lib/llm/config";
+import { isValidProvider } from "@/lib/llm/config";
 
 const CUSTOM_PRESET_LABEL = "その他(自由入力)";
 
@@ -34,6 +34,9 @@ export async function createSession(formData: FormData) {
   if (!initialInput || !provider || !model) {
     throw new Error("入力内容・プロバイダ・モデルは必須です");
   }
+  if (!isValidProvider(provider)) {
+    throw new Error("不正なプロバイダです");
+  }
   if (!role || !outputFormat) {
     throw new Error("ロールと出力形式は必須です");
   }
@@ -59,7 +62,7 @@ export async function createSession(formData: FormData) {
 
   try {
     const questions = await generateClarifyQuestions({
-      provider: provider as Provider,
+      provider,
       model,
       initialInput,
       context,
